@@ -1,0 +1,28 @@
+workflows:
+  kitrelay-testflight:
+    name: KitRelay iPhone TestFlight
+    integrations:
+      app_store_connect: parkwise-app-store
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: uk.co.recruitfit.kitrelay
+    scripts:
+      - name: Prepare the Xcode project
+        script: |
+          set -eu
+          unzip -q KitRelay-Source.zip
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Sign and archive KitRelay
+        script: |
+          set -eu
+          xcode-project use-profiles
+          xcode-project build-ipa --project KitRelay.xcodeproj --scheme KitRelay
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
